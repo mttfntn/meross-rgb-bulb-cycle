@@ -4,6 +4,7 @@ import base64
 import json
 import os
 import signal
+import subprocess
 import sys
 import tempfile
 from datetime import datetime
@@ -257,6 +258,26 @@ async def check_window_closed():
     print("OK window closed")
 
 
+def check_certificates():
+    """On a Mac whose Python has no certificates, the program must still verify secure sites."""
+    missing = {**os.environ, "SSL_CERT_FILE": "/missing", "SSL_CERT_DIR": "/missing"}
+    program = (
+        "import sys; sys.path.insert(0, sys.argv[1]); import meross_rgb_cycle as m, os, subprocess\n"
+        "count = 'import ssl; from aiohttp import connector as c; from meross_iot.manager import MerossManager as M;'\n"
+        "count += 'print(len(c._SSL_CONTEXT_VERIFIED.get_ca_certs()), len(ssl.create_default_context().get_ca_certs()))'\n"
+        "for system in 'linux', 'darwin':\n"
+        "    sys.platform, environment = system, dict(os.environ)\n"
+        "    m.trust_websites(environment)\n"
+        "    print(subprocess.check_output([sys.executable, '-c', count], env=environment, text=True))\n")
+    if sys.platform != "win32":         # Windows keeps its own list
+        output = subprocess.check_output(
+            [sys.executable, "-c", program, str(Path(mrc.__file__).parent)], env=missing, text=True)
+        before, after = output.split()[:2], output.split()[2:]
+        assert before == ["0", "0"], "the test doesn't reproduce the problem"
+        assert all(int(n) > 50 for n in after), output
+    print("OK certificates")
+
+
 async def check_controls():
     """On Windows only the icon opens, and the page is the fallback; elsewhere the page opens."""
     opened, codes = [], {"works": None, "fails": 1}
@@ -350,6 +371,7 @@ async def check_search():
 
 async def main():
     check_settings()
+    check_certificates()
     await check_adapting()
     await check_pace()
     await check_turn_off()

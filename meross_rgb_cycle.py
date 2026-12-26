@@ -28,6 +28,7 @@ import os
 import re
 import signal
 import socket
+import ssl
 import subprocess
 import sys
 import time
@@ -791,12 +792,21 @@ async def open_controls(url, browser):
             webbrowser.open(url)
 
 
+def trust_websites(environment):
+    """On a Mac, Python from python.org can't verify any secure site until the user runs its
+    "Install Certificates" command. Use the list that comes with the libraries instead."""
+    if sys.platform == "darwin" and ssl.get_default_verify_paths().cafile is None:
+        import certifi
+        environment["SSL_CERT_FILE"] = certifi.where()
+
+
 def supervise():
     """Run the program in a second process, and start it again each time it asks to.
 
     A new process also picks up any change made to the program's files.
     """
     environment, extra = {**os.environ, "MEROSS_SUPERVISED": "1"}, []
+    trust_websites(environment)
     python = real_python(environment)
     while True:
         process = subprocess.Popen([python, *sys.argv, *extra], env=environment)

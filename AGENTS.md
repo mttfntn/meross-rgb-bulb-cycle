@@ -48,6 +48,9 @@ No test framework: each test file is a script that prints `OK ...` and raises on
   returns. Total time under 5 seconds (`CLOSE_TIME`).
 - To close a console in a test, post `WM_CLOSE` to the real window (class `ConsoleWindowClass`, or
   `CASCADIA_HOSTING_WINDOW_CLASS` for Windows Terminal). `GetConsoleWindow` returns a fake one there.
+- macOS: Python from python.org has no certificates (`CERTIFICATE_VERIFY_FAILED` at login) until the user
+  installs them. `trust_websites` gives the program certifi's list through `SSL_CERT_FILE`, which must be
+  set before aiohttp is imported: so `supervise` sets it for the child process.
 - Windows needs `SelectorEventLoop` (aiodns); use `run()`, not `asyncio.run`.
 - Pages may close only tabs opened for them, so use `webbrowser.open`, never a redirect.
 - JavaScript lives inside Python strings: write `\\n` for a JavaScript `\n`.

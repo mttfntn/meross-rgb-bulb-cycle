@@ -1,3 +1,4 @@
 meross_iot==0.4.10.4
+certifi; sys_platform == "darwin"
 pystray==0.19.5; sys_platform == "win32"
 Pillow>=12,<14; sys_platform == "win32"
