@@ -1,0 +1,66 @@
+name: Tests
+
+# Every push to main and pull request, and before a release: all tests on Windows and macOS with
+# every supported Python. On Windows that includes the real program in a console window.
+# Then the launchers, as a user would open them.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+      PIP_RETRIES: "10"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # In a .venv, as the launchers do: on Windows its python.exe behaves differently
+      - name: Prepare .venv
+        run: |
+          python -m venv .venv
+          if [ "$RUNNER_OS" = Windows ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          echo "PY=$PY" >> "$GITHUB_ENV"
+
+      # The launcher installs the libraries, then prints the version
+      - name: Launcher (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: start.bat --version < nul
+
+      - name: Launcher (macOS)
+        if: runner.os == 'macOS'
+        run: ./start.command --version
+
+      # The panel's libraries are only required on Windows; its drawing can be tested anywhere
+      - name: Panel libraries (macOS)
+        if: runner.os == 'macOS'
+        run: $PY -m pip install "Pillow>=12,<14" pystray==0.19.5
+
+      - run: $PY tests/test_cycle.py
+      - run: $PY tests/test_remote.py
+      - run: $PY tests/test_tray.py
+      - run: $PY tests/test_package.py
+      - run: $PY tests/test_windows.py
