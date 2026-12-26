@@ -1,0 +1,13 @@
+# Project details, read by the README badges, build.py and the release workflow.
+# The libraries are in requirements.txt. The version must match VERSION in meross_rgb_cycle.py.
+[project]
+name = "meross-rgb-bulb-cycle"
+version = "1.0.0"
+description = "Smooth RGB color cycles for Meross smart lights, over your home network"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Matteo Fontana" }]
+
+[project.urls]
+Repository = "https://github.com/mttfntn/meross-rgb-bulb-cycle"

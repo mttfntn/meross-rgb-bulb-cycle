@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+dist/
+
+# Saved login and settings: they live in the user folder, never commit a copy
+.meross_rgb_cycle*
