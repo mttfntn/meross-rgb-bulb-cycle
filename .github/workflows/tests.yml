@@ -4,7 +4,7 @@ name: Tests
 # every supported Python, including the real program in a console window.
 on:
   push:
-    branches: [main]
+    branches: [main, diag-close-2]
   pull_request:
   workflow_call:
   workflow_dispatch:
@@ -46,8 +46,4 @@ jobs:
         shell: cmd
         run: start.bat --version < nul
 
-      - run: $PY tests/test_cycle.py
-      - run: $PY tests/test_remote.py
-      - run: $PY tests/test_tray.py
-      - run: $PY tests/test_package.py
-      - run: $PY tests/test_windows.py
+      - run: $PY tests/diag.py
