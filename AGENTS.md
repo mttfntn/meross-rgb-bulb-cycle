@@ -45,6 +45,8 @@ No test framework: each test file is a script that prints `OK ...` and raises on
   closes. Start processes with `real_python`.
 - Windows: the console-close handler must block until the lights are off; the process ends when it
   returns. Total time under 5 seconds (`CLOSE_TIME`).
+- To close a console in a test, post `WM_CLOSE` to the real window (class `ConsoleWindowClass`, or
+  `CASCADIA_HOSTING_WINDOW_CLASS` for Windows Terminal). `GetConsoleWindow` returns a fake one there.
 - Windows needs `SelectorEventLoop` (aiodns); use `run()`, not `asyncio.run`.
 - Pages may close only tabs opened for them, so use `webbrowser.open`, never a redirect.
 - JavaScript lives inside Python strings: write `\\n` for a JavaScript `\n`.
