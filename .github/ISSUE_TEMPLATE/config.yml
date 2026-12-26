@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: User guide
+    url: https://github.com/mttfntn/meross-rgb-bulb-cycle#readme
+    about: How to install it, use the controls, and solve common problems.
+  - name: Report a security problem privately
+    url: https://github.com/mttfntn/meross-rgb-bulb-cycle/security/advisories/new
+    about: Please do not open a public issue for security problems.

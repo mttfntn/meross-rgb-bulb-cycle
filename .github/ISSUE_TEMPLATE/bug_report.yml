@@ -1,0 +1,76 @@
+name: Bug report
+description: Something does not work as described in the README
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please check the [troubleshooting](https://github.com/mttfntn/meross-rgb-bulb-cycle#troubleshooting) and [known limits](https://github.com/mttfntn/meross-rgb-bulb-cycle#known-limits) first, and whether an issue for the same problem already exists. Security problems: please use [private reporting](https://github.com/mttfntn/meross-rgb-bulb-cycle/security/advisories/new) instead.
+
+        **Never paste your password, your email address or the file `.meross_rgb_cycle.json`.**
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The first line in the program's window.
+      placeholder: "Meross RGB Bulb Cycle 1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: System and Python version
+      placeholder: "Windows 11 24H2, Python 3.14"
+    validations:
+      required: true
+
+  - type: textarea
+    id: lights
+    attributes:
+      label: Your lights
+      description: The lines under "Looking for lights..." in the program's window (model and firmware).
+      placeholder: "- Lamp: model msl120da, firmware 7.2.8, color"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - The lights (they don't follow, freeze, flicker)
+        - The page in the browser
+        - The icon near the clock (Windows)
+        - Starting, closing or logging in
+        - Remote control
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead. Screenshots help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the settings (cycle, color updates). Does it also happen with the demo?
+      placeholder: |
+        1. Open start.bat
+        2. Set Color updates to 4/s
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: messages
+    attributes:
+      label: Messages
+      description: Errors in the program's window or under a light. Remove your email address.
+      render: shell
