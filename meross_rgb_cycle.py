@@ -218,6 +218,7 @@ class Cycle:
         self.phase, self.last = 0.0, time.monotonic()
         self.tasks = {}                         # light id -> task
         self.lock = asyncio.Lock()
+        self.last_task = None                   # turning off the lights at the end
         self._load()
         self._set_lights(lights)
 
@@ -362,8 +363,18 @@ class Cycle:
                                lambda l: l.turn_off(), "Couldn't turn it off")
 
     async def close(self):
-        """Turn off the lights because the program is being closed: quickly, waiting for nothing else."""
-        self.closing, self.running = True, False
+        """Turn off the lights because the program is being closed.
+
+        The window's handler and the main loop can both ask for it: the second waits for the first.
+        """
+        self.closing = True
+        if self.last_task is None:
+            self.last_task = asyncio.create_task(self._close())
+        await asyncio.shield(self.last_task)
+
+    async def _close(self):
+        """Quickly, waiting for nothing else: there may be only a few seconds left."""
+        self.running = False
         for task in self.tasks.values():
             task.cancel()
         self.tasks.clear()

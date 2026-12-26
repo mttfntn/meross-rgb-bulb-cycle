@@ -250,6 +250,8 @@ async def check_window_closed():
     finally:
         mrc.ctypes, mrc.sys, mrc.CLOSE_TIME = real, sys, 4
     assert sorted(off) == ["demo1", "demo3"] and not cycle.tasks
+    await cycle.close()
+    assert len(off) == 2, "closing twice turned the lights off twice"
     forget()
     assert not handlers
     print("OK window closed")
