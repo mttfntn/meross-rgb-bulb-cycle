@@ -1,6 +1,6 @@
 # AGENTS.md: Meross RGB Bulb Cycle
 
-Python 3.11+ program for Windows and macOS: cycles the colors of Meross lights over the home network.
+Python 3.11+ program for Windows (macOS works but isn't released yet: HANDOVER, "Known limits"): cycles the colors of Meross lights over the home network.
 Local web page (aiohttp), Windows tray panel (tkinter + Pillow + pystray), and a cloud remote mode.
 People-oriented detail: [HANDOVER.md](HANDOVER.md).
 
@@ -52,7 +52,7 @@ No test framework: each test file is a script that prints `OK ...` and raises on
 - JavaScript lives inside Python strings: write `\\n` for a JavaScript `\n`.
 - The remote panel moves shutters: keep it on 127.0.0.1, keep the confirmations, and never let the
   command limit block Stop.
-- `.bat` needs CRLF, `.command` needs LF and the executable bit (`.gitattributes`, `build.py`).
+- `.bat` needs CRLF, `.command` needs LF and the executable bit (`.gitattributes`).
 - Version in `pyproject.toml` and `VERSION` (`meross_rgb_cycle.py`). Limits of the sliders are in
   three places: `Cycle.LIMITS`, the page, `SLIDERS` in `meross_tray.py`.
 - Never commit or print credentials (`~/.meross_rgb_cycle.json`). Tests must not touch the user's home.
@@ -60,7 +60,7 @@ No test framework: each test file is a script that prints `OK ...` and raises on
 
 ## How changes were verified
 
-- Tests on every push: Windows and macOS, Python 3.11 to 3.14.
+- Tests on every push: Windows, Python 3.11 to 3.14.
 - For refactoring: record every message, state and page produced by the old and new version from the
   same inputs, and compare. Version 1.0.0's cleanup gave 500 identical records.
 - Pages: driven in Chromium. Tray panel: driven under Xvfb, plus `test_windows.py` on Windows.

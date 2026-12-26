@@ -7,7 +7,7 @@
 - [ ] `tests/test_cycle.py`, `test_remote.py`, `test_tray.py` and `test_package.py` pass
 - [ ] `tests/test_windows.py` passes (on Windows)
 - [ ] For a bug fix: a new test that fails without the fix
-- [ ] Tried by hand with the demo (if it changes a panel), on: <!-- Windows / macOS -->
+- [ ] Tried by hand with the demo (if it changes a panel)
 - [ ] Tried with real lights (if it changes what is sent to them), model: <!-- e.g. MSL120DA -->
 
 ## Checklist

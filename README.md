@@ -9,14 +9,14 @@
 
 The Meross app has no automatic color cycle. This adds one: your Meross smart lights drift
 smoothly through the colors, together or each at its own point of the rainbow. No hub and no
-extra hardware, for **Windows** and **macOS**.
+extra hardware, for **Windows**.
 
 ![The panel in the browser, with two lights and the controls](https://raw.githubusercontent.com/mttfntn/meross-rgb-bulb-cycle/main/docs/panel.png)
 
 - **Finds your lights by itself,** whatever their number, and gives each the best cycle it can do.
 - **Color offset** keeps the lights apart on the color wheel.
 - **Stays at home:** the colors go straight to the lights over your network, not through the cloud.
-- **On Windows,** an icon near the clock opens the controls.
+- **An icon near the clock** opens the controls.
 - **Remote control** of lights and roller shutters from anywhere.
 
 This is an independent project, not made or endorsed by Meross.
@@ -28,15 +28,14 @@ This is an independent project, not made or endorsed by Meross.
    [latest release](https://github.com/mttfntn/meross-rgb-bulb-cycle/releases/latest) and unzip it.
 3. Open one of these files. The first time it installs what it needs in a `.venv` folder beside it.
 
-| Windows | macOS | What it does |
-|---|---|---|
-| `demo.bat` | `demo.command` | Opens the controls with simulated lights, no account needed |
-| `start.bat` | `start.command` | Controls your real lights |
-| `start-phone.bat` | `start-phone.command` | Same, but the page also opens from a phone on the same Wi-Fi |
-| `remote.bat` | `remote.command` | [Lights and roller shutters from anywhere](#remote-control), without the cycle |
+| File | What it does |
+|---|---|
+| `demo.bat` | Opens the controls with simulated lights, no account needed |
+| `start.bat` | Controls your real lights |
+| `start-phone.bat` | Same, but the page also opens from a phone on the same Wi-Fi |
+| `remote.bat` | [Lights and roller shutters from anywhere](#remote-control), without the cycle |
 
-The program isn't signed. If Windows or macOS refuses to open a file, choose **More info > Run
-anyway** on Windows, or **Open Anyway** in **System Settings > Privacy & Security** on a Mac.
+The program isn't signed. If Windows refuses to open a file, choose **More info > Run anyway**.
 
 The first time, it asks for the email and password of your Meross account. See
 [Saved login](#saved-login) for what is kept.
@@ -45,8 +44,8 @@ To update, unzip the new version over the old one. Your settings are kept.
 
 ## Controls
 
-On Windows, click the icon near the clock. Windows may hide it under the small arrow: drag it out
-to keep it in sight. Right-click it for a quick menu. On a Mac, the page opens in the browser.
+Click the icon near the clock. Windows may hide it under the small arrow: drag it out to keep it in
+sight. Right-click it for a quick menu. **Browser** opens the same controls as a page.
 
 <img src="https://raw.githubusercontent.com/mttfntn/meross-rgb-bulb-cycle/main/docs/windows-panel.png" width="340" alt="The small Windows panel, with two lights and the controls">
 
@@ -95,14 +94,12 @@ closes shutters.
 
 Your password is not saved. The access key is stored in `.meross_rgb_cycle.json` in your user
 folder. Don't share that file: it gives access to your Meross account. To delete it, open a terminal
-in the program's folder and run `.\start.bat --logout` (Windows) or `./start.command --logout`
-(macOS).
+in the program's folder and run `.\start.bat --logout`.
 
 ## Troubleshooting
 
 - **No lights found:** check that they are on and online in the Meross app, then scan again.
-- **"Not responding":** the computer and the lights must be on the same network, not a guest one. On
-  a Mac, also allow Terminal in **System Settings > Privacy & Security > Local Network**.
+- **"Not responding":** the computer and the lights must be on the same network, not a guest one.
 - **The controls change color but the lights don't, or "Not following" appears:** lower **Color
   updates**. Lights can confirm commands that come too fast and then ignore them; the program checks
   every 10 seconds.

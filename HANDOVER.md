@@ -23,7 +23,7 @@ The repository is **public**: <https://github.com/mttfntn/meross-rgb-bulb-cycle>
 | `meross_rgb_cycle.py` | The program: lights, cycle, web page, login, startup and restart. |
 | `meross_remote.py` | The remote mode (`--remote`): lights and shutters through the cloud, with its own page. |
 | `meross_tray.py` | Windows only, a separate process: the icon near the clock and its small panel. |
-| `start.*`, `start-phone.*`, `remote.*`, `demo.*` | Launchers for Windows (`.bat`) and macOS (`.command`). `start` prepares `.venv`; the others call it with an option. |
+| `start.*`, `start-phone.*`, `remote.*`, `demo.*` | Launchers: `.bat` for Windows, `.command` for macOS (not released yet, see "Known limits"). `start` prepares `.venv`; the others call it with an option. |
 | `requirements.txt` | The libraries. `meross_iot` is pinned on purpose (see "Things to know"). |
 | `pyproject.toml` | Name, version and required Python. Read by the badges, `build.py` and the release. |
 | `build.py` | Builds the release zip in `dist`. |
@@ -50,11 +50,11 @@ The repository is **public**: <https://github.com/mttfntn/meross-rgb-bulb-cycle>
 
 ## How to make a change
 
-1. Change the code and try it with `demo.bat` or `demo.command`. With the program already open,
+1. Change the code and try it with `demo.bat`. With the program already open,
    **Restart** loads the change. Changes to `supervise` need the window closed and opened again.
 2. Run the tests, and add one for what you changed.
 3. Update the README if users will notice.
-4. Commit and push to `main`. CI runs the tests on Windows and macOS.
+4. Commit and push to `main`. CI runs the tests on Windows.
 
 ## How to run the tests
 
@@ -107,6 +107,11 @@ Meross account or your settings.
 
 See the [README](README.md#known-limits). In short: tried on two MSL120DA bulbs only; shutters and
 white-only lights only in simulation.
+
+**macOS:** the code and the `.command` launchers work there (all tests passed on macOS with Python 3.11
+to 3.14 on 26 December 2026), but it isn't tried with real lights, isn't in CI and isn't in the release.
+To release it: add the launchers to `build.py`, a macOS job to `tests.yml` that doesn't hold back the
+release (GitHub's Macs can be busy for long), and the instructions to the README.
 
 Ideas not done yet: palettes (moving between a few chosen colors, smoother on short cycles), a sleep
 timer, starting with Windows without a terminal window, an iPhone app for the remote mode.
