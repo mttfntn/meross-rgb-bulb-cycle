@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-FILES = ["*.bat", "meross_*.py", "requirements.txt", "README.md", "LICENSE"]
+FILES = ["*.bat", "*.command", "meross_*.py", "requirements.txt", "README.md", "LICENSE"]
 
 
 def build():
@@ -25,7 +25,8 @@ def build():
                 content = content.replace(b"\n", b"\r\n")
             entry = zipfile.ZipInfo(f"{project['name']}/{file.name}", (2026, 1, 1, 0, 0, 0))
             entry.compress_type, entry.create_system = zipfile.ZIP_DEFLATED, 3
-            entry.external_attr = 0o100644 << 16
+            # macOS opens a .command file only if it is marked as executable
+            entry.external_attr = (0o100755 if file.suffix == ".command" else 0o100644) << 16
             archive.writestr(entry, content)
     return out
 

@@ -22,23 +22,25 @@ through [SECURITY.md](SECURITY.md), not public issues.
 Read it before a larger change.
 
 1. **Fork** the repository and create a branch for your change.
-2. Open `demo.bat` once: it creates `.venv` with the libraries.
+2. Open `demo.bat` (Windows) or `demo.command` (macOS) once: it creates `.venv` with the libraries.
    You don't need lights or an account.
-3. Run the tests from the repository root with `.venv\Scripts\python`:
+3. Run the tests from the repository root with `.venv\Scripts\python` (Windows) or
+   `.venv/bin/python` (macOS):
 
    ```
    python tests/test_cycle.py
    python tests/test_remote.py
    python tests/test_tray.py
    python tests/test_package.py
-   python tests/test_windows.py
+   python tests/test_windows.py      (Windows)
+   python tests/test_mac.py          (macOS)
    ```
 
    Expected: only lines starting with `OK` or `Skipped`, apart from a few messages of the program.
 4. **If you fix a bug,** add a test that fails without your fix.
 5. **Try it by hand** with the demo if you change a panel, and with real lights if you change what is
    sent to them.
-6. **Open a pull request.** The template has a short checklist. CI runs the tests on Windows.
+6. **Open a pull request.** The template has a short checklist. CI runs the tests on Windows and macOS.
 
 ### Style
 

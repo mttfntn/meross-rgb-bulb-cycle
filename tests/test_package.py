@@ -20,12 +20,14 @@ def main():
     package = build.build()
     with zipfile.ZipFile(package) as archive, tempfile.TemporaryDirectory() as folder:
         entries = {Path(i.filename).name: i for i in archive.infolist()}
-        assert {"start.bat", "meross_rgb_cycle.py", "meross_remote.py", "meross_tray.py",
+        assert {"start.bat", "start.command", "meross_rgb_cycle.py", "meross_remote.py", "meross_tray.py",
                 "requirements.txt", "README.md", "LICENSE"} <= entries.keys()
-        assert not {"HANDOVER.md", "AGENTS.md", "build.py", "test_cycle.py", "start.command"} & entries.keys()
+        assert not {"HANDOVER.md", "AGENTS.md", "build.py", "test_cycle.py"} & entries.keys()
         for name, entry in entries.items():
             assert entry.filename.startswith(project["name"] + "/")
             content = archive.read(entry)
+            if name.endswith(".command"):
+                assert entry.external_attr >> 16 & 0o111 and b"\r" not in content, name
             if name.endswith(".bat"):
                 assert content.count(b"\n") == content.count(b"\r\n") > 0, name
         archive.extractall(folder)

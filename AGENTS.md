@@ -1,6 +1,6 @@
 # AGENTS.md: Meross RGB Bulb Cycle
 
-Python 3.11+ program for Windows (macOS works but isn't released yet: HANDOVER, "Known limits"): cycles the colors of Meross lights over the home network.
+Python 3.11+ program for Windows and macOS: cycles the colors of Meross lights over the home network.
 Local web page (aiohttp), Windows tray panel (tkinter + Pillow + pystray), and a cloud remote mode.
 People-oriented detail: [HANDOVER.md](HANDOVER.md).
 
@@ -12,6 +12,7 @@ python meross_rgb_cycle.py --demo 5 --no-browser   # 5 simulated lights, no acco
 python meross_rgb_cycle.py --remote --demo         # simulated remote mode
 python tests/test_cycle.py                         # and test_remote, test_tray, test_package
 python tests/test_windows.py                       # real console window; Windows only
+python tests/test_mac.py                           # real terminal; macOS and Linux
 python build.py                                    # dist/meross-rgb-bulb-cycle-<version>.zip
 ```
 
@@ -52,7 +53,7 @@ No test framework: each test file is a script that prints `OK ...` and raises on
 - JavaScript lives inside Python strings: write `\\n` for a JavaScript `\n`.
 - The remote panel moves shutters: keep it on 127.0.0.1, keep the confirmations, and never let the
   command limit block Stop.
-- `.bat` needs CRLF, `.command` needs LF and the executable bit (`.gitattributes`).
+- `.bat` needs CRLF, `.command` needs LF and the executable bit (`.gitattributes`, `build.py`).
 - Version in `pyproject.toml` and `VERSION` (`meross_rgb_cycle.py`). Limits of the sliders are in
   three places: `Cycle.LIMITS`, the page, `SLIDERS` in `meross_tray.py`.
 - Never commit or print credentials (`~/.meross_rgb_cycle.json`). Tests must not touch the user's home.
@@ -60,7 +61,8 @@ No test framework: each test file is a script that prints `OK ...` and raises on
 
 ## How changes were verified
 
-- Tests on every push: Windows, Python 3.11 to 3.14.
+- Tests on every push: Windows, Python 3.11 to 3.14 (`tests.yml`); macOS, 3.11 and 3.14
+  (`tests-macos.yml`, which doesn't hold back a release).
 - For refactoring: record every message, state and page produced by the old and new version from the
   same inputs, and compare. Version 1.0.0's cleanup gave 500 identical records.
 - Pages: driven in Chromium. Tray panel: driven under Xvfb, plus `test_windows.py` on Windows.
@@ -68,7 +70,7 @@ No test framework: each test file is a script that prints `OK ...` and raises on
 ## Release checklist
 
 1. Version in both places; README, HANDOVER and this file up to date.
-2. Push `main`; CI green for that commit.
+2. Push `main`; both CI workflows green for that commit.
 3. `git tag -a vX.Y.Z -m "<notes for users>"` and push the tag: `release.yml` publishes.
 4. Check the release, its zip and the README badges; `git pull` (the size badge is committed by CI).
 

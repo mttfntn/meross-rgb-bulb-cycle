@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release receives fixes. It supports Windows with Python 3.11 or later.
+Only the latest release receives fixes. It supports Windows and macOS with Python 3.11 or later.
 
 ## What counts as a security problem
 

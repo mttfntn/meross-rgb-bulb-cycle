@@ -1,6 +1,7 @@
 # Meross RGB Bulb Cycle
 
 [![Python](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmttfntn%2Fmeross-rgb-bulb-cycle%2Fmain%2Fpyproject.toml&query=%24.project%5B%27requires-python%27%5D&label=Python&color=3776AB&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-555)](#installation)
 [![Release](https://img.shields.io/github/v/release/mttfntn/meross-rgb-bulb-cycle)](https://github.com/mttfntn/meross-rgb-bulb-cycle/releases/latest)
 [![Download size](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmttfntn%2Fmeross-rgb-bulb-cycle%2Fmain%2F.github%2Fbadges%2Fsize.json)](https://github.com/mttfntn/meross-rgb-bulb-cycle/releases/latest)
 [![Tests](https://github.com/mttfntn/meross-rgb-bulb-cycle/actions/workflows/tests.yml/badge.svg)](https://github.com/mttfntn/meross-rgb-bulb-cycle/actions/workflows/tests.yml)
@@ -9,14 +10,14 @@
 
 The Meross app has no automatic color cycle. This adds one: your Meross smart lights drift
 smoothly through the colors, together or each at its own point of the rainbow. No hub and no
-extra hardware, for **Windows**.
+extra hardware, for **Windows** and **macOS**.
 
 ![The panel in the browser, with two lights and the controls](https://raw.githubusercontent.com/mttfntn/meross-rgb-bulb-cycle/main/docs/panel.png)
 
 - **Finds your lights by itself,** whatever their number, and gives each the best cycle it can do.
 - **Color offset** keeps the lights apart on the color wheel.
 - **Stays at home:** the colors go straight to the lights over your network, not through the cloud.
-- **An icon near the clock** opens the controls.
+- **On Windows,** an icon near the clock opens the controls.
 - **Remote control** of lights and roller shutters from anywhere.
 
 This is an independent project, not made or endorsed by Meross.
@@ -28,14 +29,19 @@ This is an independent project, not made or endorsed by Meross.
    [latest release](https://github.com/mttfntn/meross-rgb-bulb-cycle/releases/latest) and unzip it.
 3. Open one of these files. The first time it installs what it needs in a `.venv` folder beside it.
 
-| File | What it does |
-|---|---|
-| `demo.bat` | Opens the controls with simulated lights, no account needed |
-| `start.bat` | Controls your real lights |
-| `start-phone.bat` | Same, but the page also opens from a phone on the same Wi-Fi |
-| `remote.bat` | [Lights and roller shutters from anywhere](#remote-control), without the cycle |
+| Windows | macOS | What it does |
+|---|---|---|
+| `demo.bat` | `demo.command` | Opens the controls with simulated lights, no account needed |
+| `start.bat` | `start.command` | Controls your real lights |
+| `start-phone.bat` | `start-phone.command` | Same, but the page also opens from a phone on the same Wi-Fi |
+| `remote.bat` | `remote.command` | [Lights and roller shutters from anywhere](#remote-control), without the cycle |
 
-The program isn't signed. If Windows refuses to open a file, choose **More info > Run anyway**.
+The program isn't signed, so the first time the system may refuse to open a file:
+
+- **Windows:** choose **More info > Run anyway**.
+- **macOS:** close the message, open **System Settings > Privacy & Security**, scroll down and choose
+  **Open Anyway**. If macOS then asks whether Terminal can find devices on your local network, allow
+  it: that is how the program reaches the lights.
 
 The first time, it asks for the email and password of your Meross account. See
 [Saved login](#saved-login) for what is kept.
@@ -44,8 +50,8 @@ To update, unzip the new version over the old one. Your settings are kept.
 
 ## Controls
 
-Click the icon near the clock. Windows may hide it under the small arrow: drag it out to keep it in
-sight. Right-click it for a quick menu. **Browser** opens the same controls as a page.
+On Windows, click the icon near the clock. Windows may hide it under the small arrow: drag it out
+to keep it in sight. Right-click it for a quick menu. On a Mac, the page opens in the browser.
 
 <img src="https://raw.githubusercontent.com/mttfntn/meross-rgb-bulb-cycle/main/docs/windows-panel.png" width="340" alt="The small Windows panel, with two lights and the controls">
 
@@ -63,9 +69,10 @@ sight. Right-click it for a quick menu. **Browser** opens the same controls as a
 
 Settings apply while you drag, and are remembered.
 
-**Closing the program's window turns the lights off,** and closes its page in the browser (Firefox
-doesn't allow that: there the page says that the program is closed). The lights can't be turned off
-if the computer crashes, loses power or drops off the network.
+**Closing the program's window turns the lights off** (on a Mac, Terminal first asks you to confirm)
+and closes its page in the browser (Firefox doesn't allow that: there the page says that the program
+is closed). The lights can't be turned off if the computer crashes, loses power or drops off the
+network.
 
 ## Which lights
 
@@ -94,17 +101,20 @@ closes shutters.
 
 Your password is not saved. The access key is stored in `.meross_rgb_cycle.json` in your user
 folder. Don't share that file: it gives access to your Meross account. To delete it, open a terminal
-in the program's folder and run `.\start.bat --logout`.
+in the program's folder and run `.\start.bat --logout` (Windows) or `./start.command --logout`
+(macOS).
 
 ## Troubleshooting
 
 - **No lights found:** check that they are on and online in the Meross app, then scan again.
-- **"Not responding":** the computer and the lights must be on the same network, not a guest one.
+- **"Not responding":** the computer and the lights must be on the same network, not a guest one. On
+  a Mac, also allow Terminal in **System Settings > Privacy & Security > Local Network**.
 - **The controls change color but the lights don't, or "Not following" appears:** lower **Color
   updates**. Lights can confirm commands that come too fast and then ignore them; the program checks
   every 10 seconds.
 - **Choppy colors:** use a longer cycle, or raise **Color updates** one step at a time.
-- **The phone can't open the page:** allow Python in Windows Firewall, for private networks only.
+- **The phone can't open the page:** allow Python in the firewall; on Windows, for private networks
+  only.
 
 ## Known limits
 

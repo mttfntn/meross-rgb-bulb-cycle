@@ -1,0 +1,52 @@
+name: Tests on macOS
+
+# The launcher and all tests on a Mac, with the oldest and newest supported Python. Separate from
+# tests.yml on purpose: GitHub's Macs can be busy for hours, and must not hold back a release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: macOS, Python ${{ matrix.python }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    env:
+      PIP_RETRIES: "10"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PY: .venv/bin/python
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      # From the release zip, unzipped as Finder does: it installs the libraries, then prints the version
+      - name: Launcher in the package
+        run: |
+          python build.py
+          ditto -x -k dist/*.zip "$RUNNER_TEMP/unzipped"
+          "$RUNNER_TEMP"/unzipped/*/start.command --version
+
+      - name: Launcher in the repository
+        run: ./start.command --version
+
+      # The panel's libraries are only required on Windows; its drawing can be tested anywhere
+      - name: Panel libraries
+        run: $PY -m pip install "Pillow>=12,<14" pystray==0.19.5
+
+      - run: $PY tests/test_cycle.py
+      - run: $PY tests/test_remote.py
+      - run: $PY tests/test_tray.py
+      - run: $PY tests/test_package.py
+      - run: $PY tests/test_mac.py
