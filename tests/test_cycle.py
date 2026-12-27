@@ -285,18 +285,18 @@ async def check_autostart():
         "class Cycle(m.Cycle):\n"
         "    def __init__(self, lights): super().__init__(lights, None, m.SETTINGS)\n"
         "m.Cycle = Cycle; m.start_program()\n")
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         file = Path(folder) / "program.py"
         file.write_text(program)
         running = []
 
         async def launch():
-            process = await asyncio.create_subprocess_exec(
-                sys.executable, "-u", str(file), str(Path(mrc.__file__).parent), "--demo", "2", "--no-browser",
-                stdout=asyncio.subprocess.PIPE,
+            process = subprocess.Popen(     # not asyncio's: the program's event loop on Windows can't
+                [sys.executable, "-u", str(file), str(Path(mrc.__file__).parent), "--demo", "2", "--no-browser"],
+                stdout=subprocess.PIPE,
                 env={**os.environ, "MEROSS_SUPERVISED": "1", "HOME": folder, "USERPROFILE": folder})
             running.append(process)
-            while not (line := await asyncio.wait_for(process.stdout.readline(), 15)).startswith(b"Panel:"):
+            while not (line := await asyncio.wait_for(asyncio.to_thread(process.stdout.readline), 15)).startswith(b"Panel:"):
                 assert line, "the program ended"
             await asyncio.sleep(1)
             return line.split()[1].decode()
@@ -308,9 +308,9 @@ async def check_autostart():
 
             async def quit_all():
                 for process in running:
-                    if process.returncode is None:
-                        process.terminate()
-                        await process.wait()
+                    process.terminate()
+                    await asyncio.to_thread(process.wait)
+                    process.stdout.close()
                 running.clear()
             try:
                 url = await launch()
