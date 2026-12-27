@@ -278,6 +278,58 @@ def check_certificates():
     print("OK certificates")
 
 
+async def check_autostart():
+    """The option starts the cycle at opening, is remembered, and never makes two copies compete."""
+    program = (
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); import meross_rgb_cycle as m\n"
+        "class Cycle(m.Cycle):\n"
+        "    def __init__(self, lights): super().__init__(lights, None, m.SETTINGS)\n"
+        "m.Cycle = Cycle; m.start_program()\n")
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "program.py"
+        file.write_text(program)
+        running = []
+
+        async def launch():
+            process = await asyncio.create_subprocess_exec(
+                sys.executable, "-u", str(file), str(Path(mrc.__file__).parent), "--demo", "2", "--no-browser",
+                stdout=asyncio.subprocess.PIPE,
+                env={**os.environ, "MEROSS_SUPERVISED": "1", "HOME": folder, "USERPROFILE": folder})
+            running.append(process)
+            while not (line := await asyncio.wait_for(process.stdout.readline(), 15)).startswith(b"Panel:"):
+                assert line, "the program ended"
+            await asyncio.sleep(1)
+            return line.split()[1].decode()
+
+        async with ClientSession() as s:
+            async def state(url, path="/state", data=None):
+                async with s.request("POST" if data is not None else "GET", url + path, json=data) as reply:
+                    return await reply.json()
+
+            async def quit_all():
+                for process in running:
+                    if process.returncode is None:
+                        process.terminate()
+                        await process.wait()
+                running.clear()
+            try:
+                url = await launch()
+                assert not (await state(url))["running"], "off by default"
+                now = await state(url, "/settings", {"autostart": True})
+                assert now["autostart"] and not now["running"], "turning it on must not start the cycle now"
+                await quit_all()
+                url = await launch()
+                assert (await state(url))["running"], "didn't start by itself"
+                second = await launch()
+                assert second != url and not (await state(second))["running"], "two copies are competing"
+                await state(url, "/settings", {"autostart": False})
+                await quit_all()
+                assert not (await state(await launch()))["running"]
+            finally:
+                await quit_all()
+    print("OK starting the cycle at opening")
+
+
 async def check_controls():
     """On Windows only the icon opens, and the page is the fallback; elsewhere the page opens."""
     opened, codes = [], {"works": None, "fails": 1}
@@ -376,6 +428,7 @@ async def main():
     await check_pace()
     await check_turn_off()
     await check_window_closed()
+    await check_autostart()
     await check_controls()
     await check_following()
     await check_search()

@@ -407,6 +407,8 @@ class Panel:
         state = self.link.state
         if name == "cycle":
             self.link.send("/stop" if state["running"] else "/start")
+        elif name == "autostart":
+            self.link.send("/settings", autostart=not state["autostart"])
         elif name in ("off", "scan", "restart", "quit"):
             self.link.send("/" + name)
         elif name == "browser":
@@ -470,16 +472,21 @@ def main(url):
         item("Controls", ask(panel.toggle), default=True),
         item(lambda _: "Stop" if running() else "Start", ask(lambda: panel.do("cycle"))),
         item("Turn off lights", ask(lambda: panel.do("off"))),
+        item("Start the cycle when the program opens", ask(lambda: panel.do("autostart")),
+             checked=lambda _: bool(panel.link.state and panel.link.state["autostart"])),
         pystray.Menu.SEPARATOR,
         item("Open in browser", ask(lambda: panel.do("browser"))),
         item("Restart", ask(lambda: panel.do("restart"))),
         item("Quit and turn off lights", ask(lambda: panel.do("quit")))))
-    shown = [False]
+    shown = [False, False]
 
     def refresh(state):
         if state["running"] != shown[0]:
             shown[0] = state["running"]
             icon.icon = rainbow(64, shown[0])
+            icon.update_menu()
+        if state["autostart"] != shown[1]:
+            shown[1] = state["autostart"]
             icon.update_menu()
     panel.on_change = refresh
     icon.run_detached()

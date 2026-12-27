@@ -36,7 +36,7 @@ import webbrowser
 from collections import deque
 from pathlib import Path
 
-from aiohttp import ClientSession, ClientTimeout, web
+from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
 NAME, VERSION = "Meross RGB Bulb Cycle", "1.0.0"     # the version is also in pyproject.toml
 CREDENTIALS = Path.home() / ".meross_rgb_cycle.json"
@@ -214,7 +214,8 @@ class Cycle:
         self.running = self.scanning = self.restarting = self.closing = False
         self.started_at = time.time()           # tells the panel when a restart is complete
         self.settings = {"duration": 60, "brightness": 70, "saturation": 100,
-                         "offset": 0, "speed": 2}
+                         "offset": 0, "speed": 2,
+                         "autostart": False}    # start the cycle when the program opens
         self.left_out = set()
         self.phase, self.last = 0.0, time.monotonic()
         self.tasks = {}                         # light id -> task
@@ -252,6 +253,8 @@ class Cycle:
         for key, (low, high) in self.LIMITS.items():
             if key in data:
                 self.settings[key] = max(low, min(high, int(data[key])))
+        if "autostart" in data:
+            self.settings["autostart"] = data["autostart"] is True
 
     # colors
 
@@ -481,6 +484,8 @@ input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg
 input::-moz-range-track{height:2px;background:#38383b}input::-moz-range-progress{height:2px;background:#ededed}
 input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:#ededed}
 input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#ededed}
+label.k{display:flex;align-items:center;gap:10px;margin-top:22px;color:#a0a0a3;cursor:pointer}
+.k input{width:16px;height:16px;margin:0;accent-color:#ededed;cursor:pointer}
 #demo,#err{text-align:center;margin:0}#demo{color:#a0a0a3;margin-bottom:24px}#err{margin-top:16px}
 .page{display:flex;justify-content:center;align-items:center;gap:56px;width:100%}
 aside{flex:0 0 270px;padding:24px 0 24px 32px;border-left:1px solid #26262a;color:#a0a0a3;font-size:14px}
@@ -497,6 +502,7 @@ aside th:last-child,aside td:last-child{text-align:right}aside td{color:#ededed}
 <label id="l-offset"><span>Color offset<output id="v-offset"></output></span><input type="range" id="offset" min="0" max="180" step="5"></label>
 <label id="l-saturation"><span>Saturation<output id="v-saturation"></output></span><input type="range" id="saturation" min="0" max="100"></label>
 <label><span>Color updates<output id="v-speed"></output></span><input type="range" id="speed" min="1" max="8"></label>
+<label class="k" id="l-autostart"><input type="checkbox" id="autostart">Start the cycle when the program opens</label>
 </div>
 <div class="row"><button class="p" id="scan" hidden>Scan for lights</button><button class="p" id="restart" title="Restart the program on the computer">Restart</button></div><p id="notes" role="status"></p>
 <p class="e" id="err" role="status"></p></main>
@@ -531,6 +537,7 @@ function show(s){if(waiting){if(s.started_at!==boot)location.reload();return}
   const [c,name,kind,e]=b.children;c.style.background=l.rgb?`rgb(${l.rgb})`:"";name.textContent=l.name;kind.textContent=KIND[l.kind]||"";e.textContent=l.error||""});
  $("go").textContent=running?"Stop":"Start";$("go").disabled=!running&&!on.length;$("off").disabled=!on.length;$("off").hidden=$("go").hidden=$("controls").hidden=!n;$("none").hidden=!!n||s.scanning;
  $("l-offset").hidden=color<2&&white<2;$("l-saturation").hidden=$("guide").hidden=!color;
+ $("l-autostart").hidden=s.demo;$("autostart").checked=s.autostart;
  $("scan").hidden=s.demo;$("scan").disabled=s.scanning;$("scan").textContent=s.scanning?"Scanning…":"Scan for lights";$("notes").textContent=s.notes.join("\\n")}
 async function api(p,d){try{const r=await fetch(p,d?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}:{});
  if(!r.ok)throw 0;show(await r.json())}catch{if(waiting){if(Date.now()-waiting>90000)$("err").textContent="The program hasn't come back. Check its window on the computer.";return}
@@ -540,6 +547,7 @@ let pending={},timer=0;
 function send(k){pending[k]=+$(k).value;timer||(timer=setTimeout(()=>{const d=pending;pending={};timer=0;api("/settings",d)},150))}
 K.forEach(k=>{$(k).oninput=()=>{label(k);send(k)}});
 $("off").onclick=()=>api("/off",{});
+$("autostart").onchange=()=>api("/settings",{autostart:$("autostart").checked});
 $("restart").onclick=()=>{waiting=Date.now();document.querySelectorAll("button,input").forEach(e=>e.disabled=true);$("restart").textContent="Restarting…";api("/restart",{})};
 $("scan").onclick=()=>{$("scan").disabled=true;api("/scan",{})};
 // The program keeps this connection open: when it ends, the program has been closed.
@@ -720,6 +728,19 @@ async def open_panel(runner, host):
     sys.exit(f"No free port between {PORT} and {PORT + 19}: close the program's other windows.")
 
 
+async def other_copy(session, port):
+    """True if another window of this program is already open on this computer."""
+    for other in range(PORT, PORT + 20):
+        if other != port and port_in_use(other):
+            try:
+                async with session.get(f"http://127.0.0.1:{other}/state") as reply:
+                    if "started_at" in await reply.json():
+                        return True
+            except (ClientError, TimeoutError, ValueError, TypeError):
+                pass            # something else is using that port
+    return False
+
+
 def run(coro):
     """On Windows the network library needs the SelectorEventLoop."""
     if sys.platform != "win32":
@@ -874,6 +895,12 @@ async def main(args):
             if args.phone:
                 print(f"From your phone, on the same Wi-Fi: http://{local_ip()}:{port}")
             print("To quit: Ctrl+C")
+            if cycle.settings["autostart"] and cycle.lights:
+                # Two copies would send different colors to the same lights
+                if await other_copy(session, port):
+                    print("The cycle wasn't started: another window of this program is already open.")
+                else:
+                    await cycle.start()
             controls = asyncio.create_task(open_controls(url, not args.no_browser))
             while not (cycle.restarting or cycle.closing):
                 await asyncio.sleep(0.3)

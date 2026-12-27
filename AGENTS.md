@@ -26,6 +26,8 @@ No test framework: each test file is a script that prints `OK ...` and raises on
   `Cycle` → `create_app` → `open_controls` (tray on Windows, browser elsewhere or as a fallback).
 - `Cycle`: one `_drive` task per light; `lock` guards start/stop/choice of lights; `close` skips the
   lock, because the process has about 5 seconds to live.
+- `autostart` (setting, off by default): `main` starts the cycle at opening, unless `other_copy` finds the
+  program already open on another port. The demo hides it, because it doesn't remember settings.
 - `Light` / `DemoLight` share an interface: `prepare`, `show`, `check`, `restore`, `turn_off`.
 - `Light._send`: signed message, encrypted if the device supports it, POST to `http://<lan ip>/config`.
 - HTTP: `GET / /state /alive`; `POST /start /stop /off /settings /light /scan /restart /quit`. POST

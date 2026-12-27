@@ -64,6 +64,8 @@ to keep it in sight. Right-click it for a quick menu. On a Mac, the page opens i
   same color; 180° suits two lights, 120° three, 90° four.
 - **Color updates:** how many colors a second to send. More look smoother, until the light can't
   keep up. The guide in the page shows how big each step is and how to make it smaller.
+- **Start the cycle when the program opens:** handy with a shortcut or a Stream Deck button that opens
+  `start.bat` or `start.command`. Off at first. On Windows it is also in the icon's right-click menu.
 - **Scan for lights:** finds lights you have just added or turned on.
 - **Restart:** restarts the program, also loading any change to its files.
 

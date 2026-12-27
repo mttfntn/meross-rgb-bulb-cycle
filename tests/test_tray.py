@@ -9,7 +9,7 @@ except ImportError as e:
     print(f"Skipped: this test needs Pillow and tkinter ({e})")
     sys.exit()
 
-SETTINGS = {"duration": 60, "brightness": 70, "saturation": 100, "offset": 60, "speed": 2}
+SETTINGS = {"duration": 60, "brightness": 70, "saturation": 100, "offset": 60, "speed": 2, "autostart": False}
 
 
 def state(kinds, **changes):
@@ -72,7 +72,7 @@ def check_menu():
         mt.main("http://127.0.0.1:1")
     finally:
         mt.Panel, mt.Link, mt.screen_scale, pystray.Icon = real
-    assert asked == ["toggle", "cycle", "off", "browser", "restart", "quit"], asked
+    assert asked == ["toggle", "cycle", "off", "autostart", "browser", "restart", "quit"], asked
     assert [i.text for i in icons[0].menu.items][1] == "Stop"
     print("OK icon menu")
 
